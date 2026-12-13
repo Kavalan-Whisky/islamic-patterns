@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伊斯蘭幾何圖案 Islamic Geometric Patterns｜星形多邊形 {n/k} 與 Hankin 接觸法</title>
+<style>
+:root{--bg:#0b1220;--panel:#131c30;--panel2:#1b2742;--ink:#eef2fb;--mut:#a9b6d3;--acc:#e8b64c;--acc2:#2ec4b6;--line:#2a3a5f}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+header{padding:20px 16px 6px;max-width:1180px;margin:0 auto}
+h1{font-size:clamp(22px,4.5vw,34px);margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 6px;font-size:15px}
+main{max-width:1180px;margin:0 auto;padding:10px 16px 24px;display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:920px){main{grid-template-columns:minmax(0,1fr) 320px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+#stage{display:block;width:100%;height:auto;border-radius:10px;background:#0e1626}
+#stage svg{display:block;width:100%;height:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 14px;font-size:15px;cursor:pointer;min-height:42px}
+button:hover{border-color:var(--acc)}button.primary{background:var(--acc);color:#241a05;border-color:var(--acc);font-weight:700}
+button[aria-pressed="true"]{background:var(--acc2);color:#06231f;border-color:var(--acc2);font-weight:700}
+label.ctl{display:block;font-size:14px;color:var(--mut);margin:12px 0 2px}
+label.ctl b{color:var(--ink);float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:15px;min-height:42px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin:12px 0 2px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat .k{font-size:12px;color:var(--mut)}.stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mut)}
+.swatches{display:flex;gap:6px;margin-top:6px}
+.sw{flex:1;height:26px;border-radius:6px;border:1px solid var(--line)}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ 伊斯蘭幾何圖案</h1>
+<p class="sub">用真正的幾何構造生成圖案：星形多邊形 {n/k}（每隔 k 個頂點連線）＋ Hankin「多邊形接觸法」（由正 n 邊形各邊中點以接觸角射出射線，相鄰射線交點圍出星形）。調整對稱階數、接觸角與磁磚重複，即時重算。</p>
+</header>
+<main>
+<section class="card">
+<div id="stage" aria-label="幾何圖案預覽"></div>
+<div class="row">
+<button id="btnSvg" class="primary">⬇ 下載 SVG</button>
+<button id="btnPng">⬇ 下載 PNG</button>
+<button id="btnRandom">🎲 隨機組合</button>
+</div>
+<p class="note" id="status">—</p>
+<p class="note">誠實標示：這是教學用的簡化構造（Hankin 接觸法＋星形多邊形玫瑰紋），不是歷史工匠完整的 girih 磚拼貼系統；磁磚以方形格重複，邊緣紋樣不會像真實建築那樣跨磚連續。</p>
+</section>
+<aside class="card">
+<label class="ctl" for="selN">對稱階數 n（正 n 邊形）<b id="vN">8</b></label>
+<select id="selN">
+<option value="5">5 重（五角星系）</option>
+<option value="6">6 重</option>
+<option value="8" selected>8 重（經典八角星）</option>
+<option value="10">10 重</option>
+<option value="12">12 重</option>
+</select>
+<label class="ctl" for="selK">星形 {n/k} 的 k（每隔 k 點連線）<b id="vK">3</b></label>
+<select id="selK"></select>
+<label class="ctl" for="rngPhi">Hankin 射線偏角 φ（與內法線夾角）<b id="vPhi">22.5°</b></label>
+<input type="range" id="rngPhi" min="5" max="60" step="0.5" value="22.5">
+<label class="ctl" for="rngRepeat">磁磚重複（每邊格數）<b id="vRepeat">3 × 3</b></label>
+<input type="range" id="rngRepeat" min="1" max="6" step="1" value="3">
+<label class="ctl" for="selPalette">配色</label>
+<select id="selPalette"></select>
+<div class="swatches" id="swatches"></div>
+<label class="chk"><input type="checkbox" id="chkConstruction"> 顯示構造線（圓、半徑、邊中點與射線）</label>
+<label class="chk"><input type="checkbox" id="chkPetals" checked> 外圈花瓣環</label>
+<div class="stats">
+<div class="stat"><div class="k">星形</div><div class="v" id="stStar">—</div></div>
+<div class="stat"><div class="k">星形連通分量</div><div class="v" id="stComp">—</div></div>
+<div class="stat"><div class="k">Hankin 交點半徑</div><div class="v" id="stRadius">—</div></div>
+<div class="stat"><div class="k">圖形元素數</div><div class="v" id="stShapes">—</div></div>
+</div>
+<p class="note">數學筆記：{n/k} 若 gcd(n,k)=d，星形會拆成 d 個獨立分量（例如 {6/2} 是兩個三角形組成的六芒星）。φ 越小射線越接近徑向，交點越靠近圓心、星形越「尖瘦」；φ 越大交點越外移。</p>
+</aside>
+</main>
+<footer>
+<p>免責聲明：本頁為非營利教育／資訊用途的幾何演示，圖案由程式依上述簡化構造即時生成，不代表任何歷史建築或宗教藝術作品的精確複刻；匯出的 SVG/PNG 僅供個人學習與創作參考。</p>
+</footer>
+<script>
+"use strict";
+/* ================= 純幾何核心（可測試） ================= */
+const TAU=Math.PI*2;
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;}
+/* 有效 k：2 <= k < n/2（k=1 是普通多邊形，k 與 n-k 同形） */
+function validK(n){const out=[];for(let k=2;k<n/2;k++)out.push(k);return out;}
+/* 正 n 邊形頂點，rot 為起始角 */
+function regularPolygon(n,R,rot){
+  rot=rot||0;const pts=[];
+  for(let i=0;i<n;i++){const a=rot+i*TAU/n;pts.push({x:R*Math.cos(a),y:R*Math.sin(a)});}
+  return pts;
+}
+/* 星形多邊形 {n/k}：依連線順序回傳頂點（第 i 點角度 rot + i*k*2π/n）。
+   gcd(n,k)=d>1 時這條路徑只走遍 n/d 個頂點（單一分量）。 */
+function starVertices(n,k,R,rot){
+  rot=rot||0;const steps=n/gcd(n,k);const pts=[];
+  for(let i=0;i<steps;i++){const a=rot+i*k*TAU/n;pts.push({x:R*Math.cos(a),y:R*Math.sin(a)});}
+  return pts;
+}
+function starComponents(n,k){return gcd(n,k);}
+/* 第 c 個分量的頂點（起始偏移 c 個頂點） */
+function starComponent(n,k,c,R,rot){
+  return starVertices(n,k,R,(rot||0)+c*TAU/n);
+}
+/* 兩直線交點：p + s*u 與 q + t*v */
+function lineIntersect(p,u,q,v){
+  const det=u.x*(-v.y)-u.y*(-v.x);
+  if(Math.abs(det)<1e-12)return null;
+  const dx=q.x-p.x,dy=q.y-p.y;
+  const s=(dx*(-v.y)-dy*(-v.x))/det;
+  return {x:p.x+s*u.x,y:p.y+s*u.y};
+}
+/* Hankin 多邊形接觸法：
+   正 n 邊形外接圓半徑 R，頂點在 π/n + i*2π/n，使邊中點落在角度 i*2π/n。
+   每邊中點射出兩條射線，與內法線夾角 ±φ（φ=90°−接觸角）。
+   相鄰邊的射線交點落在角平分線 (2i+1)π/n 上，圍出內星形。 */
+function hankin(n,phiDeg,R){
+  R=R===undefined?1:R;
+  const phi=phiDeg*Math.PI/180;
+  const apothem=R*Math.cos(Math.PI/n);
+  const vertices=regularPolygon(n,R,Math.PI/n);
+  const midpoints=[],rays=[];
+  for(let i=0;i<n;i++){
+    const a=i*TAU/n;
+    const m={x:apothem*Math.cos(a),y:apothem*Math.sin(a)};
+    midpoints.push(m);
+    /* 內法線方向 a+π，兩射線 ±φ */
+    rays.push({from:m,dir:{x:Math.cos(a+Math.PI-phi),y:Math.sin(a+Math.PI-phi)}});
+    rays.push({from:m,dir:{x:Math.cos(a+Math.PI+phi),y:Math.sin(a+Math.PI+phi)}});
+  }
+  const intersections=[];
+  for(let i=0;i<n;i++){
+    /* 邊 i 的逆時針射線（a+π−φ）與邊 i+1 的順時針射線 */
+    const r1=rays[2*i],r2=rays[2*((i+1)%n)+1];
+    intersections.push(lineIntersect(r1.from,r1.dir,r2.from,r2.dir));
+  }
+  return {vertices,midpoints,rays,intersections,apothem};
+}
+/* 交點半徑閉合式：t = a / (cos(π/n) + sin(π/n)·cot φ)，a=邊心距 */
+function hankinRadius(n,phiDeg,R){
+  R=R===undefined?1:R;
+  const phi=phiDeg*Math.PI/180;
+  const a=R*Math.cos(Math.PI/n);
+  return a/(Math.cos(Math.PI/n)+Math.sin(Math.PI/n)/Math.tan(phi));
+}
+/* 星形輪廓：邊中點（外）與交點（內）交替的 2n 邊星形 */
+function starOutline(n,phiDeg,R){
+  const h=hankin(n,phiDeg,R);const pts=[];
+  for(let i=0;i<n;i++){pts.push(h.midpoints[i]);pts.push(h.intersections[i]);}
+  return pts;
+}
+/* ================= 配色 ================= */
+const PALETTES=[
+ {name:"土耳其藍 × 金",bg:"#0e3a5c",colors:["#2ec4b6","#e8b64c","#f4f1de","#1b6ca8","#e07a5f"],line:"#f4f1de"},
+ {name:"鈷藍 × 白",bg:"#12275e",colors:["#f5f7ff","#7fb2e5","#2f5fb3","#c9d8f5","#e8b64c"],line:"#f5f7ff"},
+ {name:"沙漠陶土",bg:"#3d2314",colors:["#e07a5f","#f2cc8f","#81b29a","#f4f1de","#bc6c25"],line:"#f4f1de"},
+ {name:"翡翠庭院",bg:"#0b3527",colors:["#2ec4b6","#f4f1de","#e8b64c","#1d7874","#95d5b2"],line:"#f4f1de"},
+ {name:"墨黑 × 銀",bg:"#141414",colors:["#e8e8e8","#9a9a9a","#555555","#d4af37","#2b2b2b"],line:"#e8e8e8"},
+ {name:"玫瑰石榴",bg:"#3a0d1e",colors:["#e75480","#f2cc8f","#9d2c4a","#f7e7ce","#5c8a72"],line:"#f7e7ce"}
+];
+/* ================= 圖案組裝（單位圓座標） ================= */
+/* 回傳形狀陣列：{type:'polygon'|'circle'|'line'|'polyline',pts,r,fill,stroke,sw,construction} */
+function buildMotif(opts){
+  const n=opts.n,k=opts.k,phi=opts.phi,pal=opts.palette;
+  const shapes=[];
+  const C=pal.colors;
+  /* 外圈正 n 邊形底 */
+  shapes.push({type:"polygon",pts:regularPolygon(n,0.98,Math.PI/n),fill:C[3],stroke:pal.line,sw:0.008});
+  shapes.push({type:"polygon",pts:regularPolygon(n,0.90,Math.PI/n),fill:C[1],stroke:"none",sw:0});
+  /* 花瓣環：n 個菱形花瓣，中心在角度 i*2π/n、半徑 0.80 */
+  if(opts.petals){
+    for(let i=0;i<n;i++){
+      const a=i*TAU/n,ca=Math.cos(a),sa=Math.sin(a);
+      const w=0.62*Math.sin(Math.PI/n)*0.80; /* 切向半寬，隨 n 縮放避免重疊 */
+      const P=(r,t)=>({x:r*ca-t*sa,y:r*sa+t*ca});
+      shapes.push({type:"polygon",
+        pts:[P(0.66,0),P(0.80,w),P(0.95,0),P(0.80,-w)],
+        fill:C[i%2===0?0:4],stroke:pal.line,sw:0.006});
+    }
+  }
+  /* Hankin 星形輪廓（2n 邊星形） */
+  const h=hankin(n,phi,0.72);
+  const outline=[];
+  for(let i=0;i<n;i++){outline.push(h.midpoints[i]);outline.push(h.intersections[i]);}
+  shapes.push({type:"polygon",pts:outline,fill:C[0],stroke:pal.line,sw:0.010});
+  /* {n/k} 星形描邊（每個連通分量一條封閉路徑） */
+  const comps=starComponents(n,k);
+  for(let c=0;c<comps;c++){
+    shapes.push({type:"polygon",pts:starComponent(n,k,c,0.60,-Math.PI/2),
+      fill:"none",stroke:C[1],sw:0.014});
+  }
+  /* 內層：縮小版 Hankin 星 + 中心多邊形 + 圓心 */
+  const h2=hankin(n,phi,0.40);
+  const outline2=[];
+  for(let i=0;i<n;i++){outline2.push(h2.midpoints[i]);outline2.push(h2.intersections[i]);}
+  shapes.push({type:"polygon",pts:outline2,fill:C[2],stroke:pal.line,sw:0.008});
+  shapes.push({type:"polygon",pts:regularPolygon(n,0.20,Math.PI/n),fill:C[4],stroke:pal.line,sw:0.008});
+  shapes.push({type:"circle",pts:[{x:0,y:0}],r:0.085,fill:C[1],stroke:pal.line,sw:0.008});
+  /* 邊中點小圓 */
+  for(let i=0;i<n;i++){
+    shapes.push({type:"circle",pts:[h.midpoints[i]],r:0.035,fill:C[2],stroke:pal.line,sw:0.005});
+  }
+  if(opts.construction){
+    [0.98,0.72,0.60,0.40].forEach(r=>{
+      shapes.push({type:"circle",pts:[{x:0,y:0}],r:r,fill:"none",stroke:"#ff5d8f",sw:0.004,construction:true,dash:true});
+    });
+    for(let i=0;i<n;i++){
+      const a=i*TAU/n;
+      shapes.push({type:"line",pts:[{x:0,y:0},{x:0.98*Math.cos(a),y:0.98*Math.sin(a)}],
+        stroke:"#ff5d8f",sw:0.003,construction:true});
+    }
+    h.rays.forEach(ray=>{
+      shapes.push({type:"line",
+        pts:[ray.from,{x:ray.from.x+0.55*ray.dir.x,y:ray.from.y+0.55*ray.dir.y}],
+        stroke:"#ffd166",sw:0.004,construction:true});
+    });
+    h.midpoints.forEach(m=>{
+      shapes.push({type:"circle",pts:[m],r:0.016,fill:"#ffd166",stroke:"none",sw:0,construction:true});
+    });
+    h.intersections.forEach(p=>{
+      if(p)shapes.push({type:"circle",pts:[p],r:0.016,fill:"#ff5d8f",stroke:"none",sw:0,construction:true});
+    });
+  }
+  return shapes;
+}
+/* ================= SVG 產生 ================= */
+function fmt(v){return Math.round(v*1000)/1000;}
+function shapeToSVG(s,scale,cx,cy){
+  const X=p=>fmt(cx+p.x*scale),Y=p=>fmt(cy+p.y*scale);
+  const dash=s.dash?' stroke-dasharray="4 3"':"";
+  if(s.type==="circle"){
+    return '<circle cx="'+X(s.pts[0])+'" cy="'+Y(s.pts[0])+'" r="'+fmt(s.r*scale)+
+      '" fill="'+s.fill+'" stroke="'+(s.stroke||"none")+'" stroke-width="'+fmt((s.sw||0)*scale)+'"'+dash+'/>';
+  }
+  if(s.type==="line"){
+    return '<line x1="'+X(s.pts[0])+'" y1="'+Y(s.pts[0])+'" x2="'+X(s.pts[1])+'" y2="'+Y(s.pts[1])+
+      '" stroke="'+s.stroke+'" stroke-width="'+fmt((s.sw||0.005)*scale)+'"'+dash+'/>';
+  }
+  const pts=s.pts.map(p=>X(p)+","+Y(p)).join(" ");
+  return '<polygon points="'+pts+'" fill="'+s.fill+'" stroke="'+(s.stroke||"none")+
+    '" stroke-width="'+fmt((s.sw||0)*scale)+'" stroke-linejoin="round"'+dash+'/>';
+}
+/* 完整 SVG 字串：repeat×repeat 磁磚，每格 200 單位，圖案半徑 96 */
+function buildSVG(opts){
+  const repeat=opts.repeat||1,cell=200,size=cell*repeat;
+  const shapes=buildMotif(opts);
+  let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+" "+size+
+    '" width="'+size+'" height="'+size+'" role="img">';
+  out+='<rect x="0" y="0" width="'+size+'" height="'+size+'" fill="'+opts.palette.bg+'"/>';
+  for(let gy=0;gy<repeat;gy++)for(let gx=0;gx<repeat;gx++){
+    out+='<g class="tile" transform="translate('+(gx*cell)+","+(gy*cell)+')">';
+    out+='<rect x="1" y="1" width="'+(cell-2)+'" height="'+(cell-2)+'" fill="none" stroke="'+
+      opts.palette.line+'" stroke-opacity="0.25"/>';
+    shapes.forEach(s=>{out+=shapeToSVG(s,96,cell/2,cell/2);});
+    out+="</g>";
+  }
+  out+="</svg>";
+  return out;
+}
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),statusEl=$("status");
+function currentOpts(){
+  return {
+    n:parseInt($("selN").value,10),
+    k:parseInt($("selK").value,10)||2,
+    phi:parseFloat($("rngPhi").value),
+    repeat:parseInt($("rngRepeat").value,10),
+    palette:PALETTES[parseInt($("selPalette").value,10)||0],
+    construction:$("chkConstruction").checked,
+    petals:$("chkPetals").checked
+  };
+}
+function refreshK(keep){
+  const n=parseInt($("selN").value,10);
+  const ks=validK(n);
+  const sel=$("selK");sel.innerHTML="";
+  ks.forEach(k=>{
+    const o=document.createElement("option");o.value=String(k);
+    o.textContent="{"+n+"/"+k+"}"+(gcd(n,k)>1?"（"+gcd(n,k)+" 個分量）":"");
+    sel.appendChild(o);
+  });
+  if(keep&&ks.includes(keep))sel.value=String(keep);
+  else sel.value=String(ks[ks.length-1]);
+}
+function render(){
+  const o=currentOpts();
+  stage.innerHTML=buildSVG(o);
+  $("vN").textContent=String(o.n);
+  $("vK").textContent=String(o.k);
+  $("vPhi").textContent=o.phi.toFixed(1)+"°";
+  $("vRepeat").textContent=o.repeat+" × "+o.repeat;
+  $("stStar").textContent="{"+o.n+"/"+o.k+"}";
+  $("stComp").textContent=String(starComponents(o.n,o.k));
+  $("stRadius").textContent=hankinRadius(o.n,o.phi,0.72).toFixed(3);
+  $("stShapes").textContent=String(buildMotif(o).length*o.repeat*o.repeat);
+  const sw=$("swatches");sw.innerHTML="";
+  [o.palette.bg].concat(o.palette.colors).forEach(c=>{
+    const d=document.createElement("div");d.className="sw";d.style.background=c;sw.appendChild(d);
+  });
+  statusEl.textContent=o.n+" 重對稱 · 星形 {"+o.n+"/"+o.k+"} · φ="+o.phi.toFixed(1)+
+    "°（接觸角 "+(90-o.phi).toFixed(1)+"°）· "+o.repeat+"×"+o.repeat+" 磁磚 · "+o.palette.name;
+}
+function download(name,blob){
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(e){statusEl.textContent="下載失敗："+e.message;}
+}
+$("btnSvg").addEventListener("click",()=>{
+  const o=currentOpts();
+  download("islamic-pattern-"+o.n+"-"+o.k+".svg",
+    new Blob([buildSVG(o)],{type:"image/svg+xml"}));
+});
+$("btnPng").addEventListener("click",()=>{
+  const o=currentOpts();
+  const svg=buildSVG(o),size=200*o.repeat,scale=1200/size;
+  try{
+    const img=new Image();
+    img.onload=()=>{
+      const cv=document.createElement("canvas");
+      cv.width=1200;cv.height=1200;
+      const ctx=cv.getContext&&cv.getContext("2d");
+      if(!ctx){statusEl.textContent="此瀏覽器不支援 Canvas，無法匯出 PNG。";return;}
+      ctx.drawImage(img,0,0,1200,1200);
+      if(cv.toBlob)cv.toBlob(b=>{if(b)download("islamic-pattern.png",b);},"image/png");
+    };
+    img.onerror=()=>{statusEl.textContent="PNG 匯出失敗，可改下載 SVG。";};
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    void scale;
+  }catch(e){statusEl.textContent="PNG 匯出失敗："+e.message;}
+});
+$("btnRandom").addEventListener("click",()=>{
+  const ns=[5,6,8,10,12];
+  const n=ns[Math.floor(Math.random()*ns.length)];
+  $("selN").value=String(n);refreshK();
+  const ks=validK(n);
+  $("selK").value=String(ks[Math.floor(Math.random()*ks.length)]);
+  $("rngPhi").value=String(10+Math.random()*35);
+  $("selPalette").value=String(Math.floor(Math.random()*PALETTES.length));
+  render();
+});
+$("selN").addEventListener("change",()=>{refreshK();render();});
+["selK","rngPhi","rngRepeat","selPalette","chkConstruction","chkPetals"].forEach(id=>{
+  $(id).addEventListener("input",render);
+  $(id).addEventListener("change",render);
+});
+/* 初始化配色選單 */
+PALETTES.forEach((p,i)=>{
+  const o=document.createElement("option");o.value=String(i);o.textContent=p.name;
+  $("selPalette").appendChild(o);
+});
+refreshK(3);
+render();
+
+window.__app={gcd,validK,regularPolygon,starVertices,starComponents,starComponent,
+  lineIntersect,hankin,hankinRadius,starOutline,PALETTES,buildMotif,buildSVG,shapeToSVG,currentOpts};
+</script>
+</body>
+</html>
